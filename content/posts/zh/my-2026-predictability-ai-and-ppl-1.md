@@ -12,7 +12,7 @@ toc:
     startsWith: "那就让我们把想象推到极致"
   - label: "我们不必为此担忧"
     startsWith: "不过，好消息是（至少在我看来）"
-  - label: "我们路上见 :D"
+  - label: "see you down the road."
     startsWith: "写到这里，我本想引一句诗来结束这篇文章"
 ---
 
@@ -86,6 +86,6 @@ toc:
 
 所以，就把它当作一封信吧，写给所有怀着同样感受、走在同一条通往未来道路上的人。
 
-我们路上见 :D
+see you down the road.
 
 2026 年 12 月 7 日，写于回国的航班上
