@@ -205,7 +205,7 @@ function inlineText(tokens) {
   }).join('');
 }
 
-function renderBlogMarkdown(content, file, originalSections = null, citationAliases = {}) {
+export function renderBlogMarkdown(content, file, originalSections = null, citationAliases = {}, toc = []) {
   const ids = new Map();
   const parser = new Marked({ renderer: {
     heading(token) {
@@ -213,15 +213,34 @@ function renderBlogMarkdown(content, file, originalSections = null, citationAlia
       if (!id) return false;
       return `<h${token.depth} id="${escape(id)}" tabindex="-1" data-post-section>${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
     },
+    paragraph(token) {
+      const id = ids.get(token);
+      if (!id) return false;
+      return `<p id="${escape(id)}" tabindex="-1" data-post-section>${this.parser.parseInline(token.tokens)}</p>\n`;
+    },
   } });
   const tokens = parser.lexer(content);
+  if (!Array.isArray(toc)) throw new Error(`${file}: toc must be a list of paragraph anchors.`);
   const headings = tokens.filter((token) => token.type === 'heading' && token.depth >= 2 && token.depth <= 4);
-  if (originalSections && (headings.length !== originalSections.length || headings.some((token, index) => token.depth !== originalSections[index].depth))) {
+  if (toc.length && headings.length) throw new Error(`${file}: use paragraph anchors only for posts without headings.`);
+  const outline = toc.length ? toc.map(({ label, startsWith }) => {
+    if (typeof label !== 'string' || !label.trim() || typeof startsWith !== 'string' || !startsWith.trim()) {
+      throw new Error(`${file}: each toc entry needs a label and a paragraph prefix.`);
+    }
+    const matches = tokens.filter((token) => token.type === 'paragraph' && inlineText(token.tokens).startsWith(startsWith));
+    if (matches.length !== 1) throw new Error(`${file}: toc entry "${label}" must match exactly one paragraph.`);
+    return { token: matches[0], label, depth: 2 };
+  }) : headings.map((token) => ({ token, label: inlineText(token.tokens).replace(/\s+/g, ' ').trim(), depth: token.depth }));
+  for (let index = 1; index < outline.length; index++) {
+    if (tokens.indexOf(outline[index].token) <= tokens.indexOf(outline[index - 1].token)) {
+      throw new Error(`${file}: toc entries must follow the order of the article.`);
+    }
+  }
+  if (originalSections && (outline.length !== originalSections.length || outline.some((section, index) => section.depth !== originalSections[index].depth))) {
     throw new Error(`${file}: translation headings must match the original heading count and levels.`);
   }
   const used = new Set();
-  const sections = headings.map((token, index) => {
-    const label = inlineText(token.tokens).replace(/\s+/g, ' ').trim();
+  const sections = outline.map(({ token, label, depth }, index) => {
     const slug = label.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
     const base = `section-${slug || index + 1}`;
     // The same fragment leads to the corresponding section in either language.
@@ -229,14 +248,14 @@ function renderBlogMarkdown(content, file, originalSections = null, citationAlia
     for (let suffix = 2; used.has(id); suffix++) id = `${base}-${suffix}`;
     used.add(id);
     ids.set(token, id);
-    return { id, label, depth: token.depth };
+    return { id, label, depth };
   });
   return { html: linkBlogReferences(parser.parser(tokens), citationAliases, file), sections };
 }
 
-function renderPostContent(content, file, category, originalSections = null, citationAliases = {}) {
+function renderPostContent(content, file, category, originalSections = null, citationAliases = {}, toc = []) {
   if (category === 'paper') return { html: marked.parse(content), sections: [] };
-  return renderBlogMarkdown(content, file, originalSections, citationAliases);
+  return renderBlogMarkdown(content, file, originalSections, citationAliases, toc);
 }
 
 function renderToc(sections) {
@@ -267,7 +286,7 @@ async function loadChinesePost(folder, file, post) {
   return {
     title: data.title, description: data.description || '', summary: data.description || postExcerpt(content, '阅读全文。'),
     route: post.route,
-    ...renderPostContent(content, `zh/${file}`, post.category, post.sections, { ...post.citationAliases, ...data.citationAliases }),
+    ...renderPostContent(content, `zh/${file}`, post.category, post.sections, { ...post.citationAliases, ...data.citationAliases }, data.toc),
   };
 }
 
@@ -295,7 +314,7 @@ async function loadPosts() {
       citationAliases: data.citationAliases || {},
       summary: data.description || postExcerpt(content),
       slug, route: `${category === 'paper' ? publicationRoute : blogRoute}${slug}/`,
-      ...renderPostContent(content, file, category, null, data.citationAliases),
+      ...renderPostContent(content, file, category, null, data.citationAliases, data.toc),
     };
     post.zh = await loadChinesePost(folder, file, post);
     if (post.zh) post.route = englishRoute(post.route);
