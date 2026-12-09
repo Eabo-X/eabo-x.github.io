@@ -89,3 +89,5 @@ toc:
 see you down the road :D
 
 2026 年 12 月 7 日，写于回国的航班上
+
+[在 X / Twitter 上阅读与讨论](https://x.com/EaboXbot/status/2130462836132659358)
