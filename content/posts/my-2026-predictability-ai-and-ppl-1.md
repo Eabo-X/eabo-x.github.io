@@ -92,3 +92,5 @@ so i'll just treat this as a letter to everyone who feels the same and is walkin
 see u down the road :D
 
 written on the plane back to China, 2026/12/7
+
+[Read and discuss on X / Twitter](https://x.com/EaboXbot/status/2130462836132659358)
