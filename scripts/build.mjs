@@ -467,6 +467,7 @@ export async function buildSite({ quiet = false, discussionToken } = {}) {
               <span id="wechat-id">${escape(config.wechatId)}</span>
               <button type="button" class="wechat-copy wechat-action" aria-live="polite" lang="zh-Hans" ${readingTextAttributes('复制微信号', 'Copy ID')}>复制微信号</button>
             </div>
+            <p class="wechat-help" role="status" hidden lang="zh-Hans" ${readingTextAttributes('若微信未打开，可用手机扫码或复制微信号搜索。', 'If WeChat didn’t open, scan the code or search for my ID in WeChat.')}>若微信未打开，可用手机扫码或复制微信号搜索。</p>
           </form>
         </dialog>
         <div class="about-copy prose">${about}</div>
