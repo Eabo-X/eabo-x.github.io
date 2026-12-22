@@ -50,7 +50,6 @@ function renderSocials(socials = {}) {
     twitter: 'X / Twitter',
     xiaohongshu: 'Xiaohongshu (RedNote)',
     linkedin: 'LinkedIn',
-    wechat: 'WeChat',
   };
   return Object.entries(labels).map(([key, label]) => {
     const icon = `<svg class="social-icon-${key}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icons[key]}</svg>`;
@@ -115,7 +114,8 @@ function shell(config, logo, assetURLs, { title, description, route = '/', activ
   <script type="module" src="${assetURLs['site-header.js']}"></script>
   <script type="module" src="${assetURLs['pythagoras.js']}"></script>
   <script type="module" src="${assetURLs['reading-language.js']}"></script>
-  ${pageClass === 'about-page' ? `<script type="module" src="${assetURLs['typewriter.js']}"></script>` : ''}
+  ${pageClass === 'about-page' ? `<script type="module" src="${assetURLs['typewriter.js']}"></script>
+  <script type="module" src="${assetURLs['wechat.js']}"></script>` : ''}
   ${readingTools ? `<script type="module" src="${assetURLs['post-reading.js']}"></script>` : ''}
   ${commentBacklink ? `<script type="module" src="${assetURLs['post-comments.js']}"></script>` : ''}
 </head>
@@ -419,7 +419,7 @@ export async function buildSite({ quiet = false, discussionToken } = {}) {
   if (!config.name || !config.url) throw new Error('site.config.json requires name and url.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email || '')) throw new Error('site.config.json requires a valid email.');
   const assetURLs = Object.fromEntries(await Promise.all(
-    ['style.css', 'theme.js', 'site-header.js', 'pythagoras.js', 'typewriter.js', 'reading-language.js', 'post-reading.js', 'post-comments.js'].map(async (file) => {
+    ['style.css', 'theme.js', 'site-header.js', 'pythagoras.js', 'typewriter.js', 'wechat.js', 'wechat-qr.png', 'reading-language.js', 'post-reading.js', 'post-comments.js'].map(async (file) => {
       const content = await readFile(path.join(root, 'public/assets', file));
       const version = createHash('sha256').update(content).digest('hex').slice(0, 12);
       return [file, `/assets/${file}?v=${version}`];
@@ -449,7 +449,26 @@ export async function buildSite({ quiet = false, discussionToken } = {}) {
     body: `
       <section class="intro" aria-labelledby="intro-title">
         <h1 id="intro-title" class="typewriter-title" aria-label="${escape(greetings.join(' '))}"><span class="typewriter-reserve" aria-hidden="true">${greetings.map(greeting => `<span>${escape(greeting)}</span>`).join('')}</span><span class="typewriter-display" aria-hidden="true"><span data-typewriter="${escape(JSON.stringify(greetings))}">${escape(greetings[0])}</span><span class="typewriter-cursor"></span></span></h1>
-        <div class="socials intro-socials" role="group" aria-label="Social and contact links">${renderSocials(config.socials)}<a class="social-link" href="/contact/" aria-label="Email contact page" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg></a></div>
+        <div class="socials intro-socials" role="group" aria-label="Social and contact links">
+          ${renderSocials(config.socials)}
+          <a class="social-link" href="${assetURLs['wechat-qr.png']}" aria-label="WeChat QR code" title="WeChat" aria-haspopup="dialog" aria-controls="wechat-dialog"><svg class="social-icon-wechat" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${icons.wechat}</svg></a>
+          <a class="social-link" href="/contact/" aria-label="Email contact page" title="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></svg></a>
+        </div>
+        <dialog id="wechat-dialog" class="wechat-dialog" aria-labelledby="wechat-title">
+          <form method="dialog">
+            <button class="wechat-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <h2 id="wechat-title">WeChat</h2>
+            <a class="wechat-open" href="weixin://" aria-labelledby="wechat-open-label">
+              <span lang="zh-Hans" ${readingTextAttributes('扫码添加好友，或', 'Scan to add me, or')}>扫码添加好友，或</span>
+              <span class="wechat-action"><span id="wechat-open-label" lang="zh-Hans" ${readingTextAttributes('打开微信', 'Open WeChat')}>打开微信</span> <span aria-hidden="true">↗</span></span>
+              <img src="${assetURLs['wechat-qr.png']}" alt="WeChat QR code for ${escape(config.name)}" width="752" height="752" loading="lazy">
+            </a>
+            <div class="wechat-contact">
+              <span id="wechat-id">${escape(config.wechatId)}</span>
+              <button type="button" class="wechat-copy wechat-action" aria-live="polite" lang="zh-Hans" ${readingTextAttributes('复制微信号', 'Copy ID')}>复制微信号</button>
+            </div>
+          </form>
+        </dialog>
         <div class="about-copy prose">${about}</div>
       </section>
       ${latestPosts.length ? `<section class="latest-posts" aria-label="Latest posts">${latestPosts.map(renderLatestPost).join('')}</section>` : ''}`,

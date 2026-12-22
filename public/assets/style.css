@@ -153,6 +153,27 @@ h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -3.2px; line-h
 .social-link .social-icon-xiaohongshu { width: 26px; height: 26px; }
 a.social-link:hover { color: var(--accent); transform: translateY(-2px); }
 .social-link.is-pending { color: var(--pending); cursor: default; }
+html:has(.wechat-dialog[open]) { overflow: hidden; }
+.wechat-dialog { width: min(332px, 100% - 32px); max-height: calc(100dvh - 32px); padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; text-align: center; overscroll-behavior: contain; }
+.wechat-dialog:not([open]) { display: none; }
+.wechat-dialog::backdrop { background: rgb(16 22 19 / 45%); }
+.wechat-dialog form { padding: 26px 20px 16px; }
+.wechat-dialog h2 { font: 400 28px/1.2 var(--serif); margin: 0 0 6px; }
+.wechat-open { display: block; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.wechat-open img { display: block; width: min(235px, 100%, 50dvh); height: auto; margin: 18px auto 0; border-radius: 5px; }
+.wechat-dialog button { min-height: 44px; padding: 0; border: 0; background: transparent; font: inherit; color: var(--accent); cursor: pointer; }
+.wechat-dialog button:hover { color: var(--ink); }
+.wechat-dialog .wechat-close { position: absolute; top: 6px; right: 6px; width: 44px; display: grid; place-items: center; color: var(--muted); }
+.wechat-close:focus-visible { border-radius: 50%; outline-offset: -7px; }
+.wechat-close svg { width: 20px; height: 20px; }
+.wechat-contact { display: flex; align-items: center; justify-content: center; gap: 0 16px; flex-wrap: wrap; margin-top: 10px; font-size: 14px; }
+#wechat-id { font-size: 16px; -webkit-user-select: all; user-select: all; }
+.wechat-action { color: var(--accent); text-decoration: underline; text-decoration-color: var(--link-line); text-underline-offset: 4px; }
+.wechat-open:hover .wechat-action { color: var(--ink); }
+@media (max-height: 440px) {
+  .wechat-dialog form { padding-block: 14px 4px; }
+  .wechat-open img { margin-top: 10px; }
+}
 .page-description { color: var(--muted); font-size: 17px; line-height: 1.8; margin-bottom: 0; overflow-wrap: anywhere; }
 .blog-page, .publication-page, .post-page { font-family: var(--blog-serif); font-weight: 300; }
 .blog-page, .publication-page { padding-top: 40px; }
