@@ -3,7 +3,7 @@ title: "my 2026: from an obsession with predictability to AI, and what happens w
 date: "2026-12-07"
 category: "reflection"
 layout: "essay"
-draft: false
+draft: true
 toc:
   - label: "predictability"
     startsWith: "i love stats and AI for one reason: predictability."

@@ -1,6 +1,6 @@
 ---
 title: '我的 2026：从对"可预测性"的执念，到 AI，再到 PPL = 1 的那一天'
-draft: false
+draft: true
 toc:
   - label: "可预测性"
     startsWith: "我喜欢统计，也喜欢 AI，原因只有一个：可预测性。"
