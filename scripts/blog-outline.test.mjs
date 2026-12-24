@@ -22,16 +22,16 @@ test('paragraph navigation preserves an unsectioned essay, including lists and i
 });
 
 test('both languages navigate to corresponding paragraphs using identical fragments', () => {
-  const original = renderBlogMarkdown('Why predictability?\n\nWhat if PPL = 1?\n', 'essay.md', null, {}, [
-    { label: 'Predictability', startsWith: 'Why predictability?' },
-    { label: 'PPL = 1', startsWith: 'What if PPL = 1?' },
+  const original = renderBlogMarkdown('Why plant a tree?\n\nHow does it grow?\n', 'essay.md', null, {}, [
+    { label: 'Planting', startsWith: 'Why plant a tree?' },
+    { label: 'Growth', startsWith: 'How does it grow?' },
   ]);
-  const translated = renderBlogMarkdown('为什么是可预测性？\n\n如果 PPL = 1 呢？\n', 'zh/essay.md', original.sections, {}, [
-    { label: '可预测性', startsWith: '为什么是可预测性？' },
-    { label: '如果 PPL = 1', startsWith: '如果 PPL = 1 呢？' },
+  const translated = renderBlogMarkdown('为什么要种树？\n\n树是怎样生长的？\n', 'zh/essay.md', original.sections, {}, [
+    { label: '种树', startsWith: '为什么要种树？' },
+    { label: '生长', startsWith: '树是怎样生长的？' },
   ]);
   assert.deepEqual(translated.sections.map(({ id }) => id), original.sections.map(({ id }) => id));
-  assert.deepEqual(translated.sections.map(({ label }) => label), ['可预测性', '如果 PPL = 1']);
+  assert.deepEqual(translated.sections.map(({ label }) => label), ['种树', '生长']);
 });
 
 test('invalid or ambiguous paragraph anchors fail before publishing broken navigation', () => {
