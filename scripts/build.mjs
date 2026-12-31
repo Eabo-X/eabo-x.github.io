@@ -286,7 +286,7 @@ async function loadChinesePost(folder, file, post) {
     throw new Error(`zh/${file}: a title and translated text are required.`);
   }
   return {
-    title: data.title, description: data.description || '', summary: data.description || postExcerpt(content, '阅读全文。'),
+    title: data.title, description: data.description || '', summary: data.summary || data.description || postExcerpt(content, '阅读全文。'),
     route: post.route,
     ...renderPostContent(content, `zh/${file}`, post.category, post.sections, { ...post.citationAliases, ...data.citationAliases }, data.toc),
   };
@@ -314,7 +314,7 @@ async function loadPosts() {
       title: data.title, description: data.description || '', date, category,
       layout: data.layout,
       citationAliases: data.citationAliases || {},
-      summary: data.description || postExcerpt(content),
+      summary: data.summary || data.description || postExcerpt(content),
       slug, route: `${category === 'paper' ? publicationRoute : blogRoute}${slug}/`,
       ...renderPostContent(content, file, category, null, data.citationAliases, data.toc),
     };
